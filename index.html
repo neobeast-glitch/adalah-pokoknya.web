@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Vallen</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap');
+
+:root{
+  --pink:#ff2e88;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  font-family:'Poppins',sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at center,#ff2e88,#0d0010 70%);
+  color:white;
+}
+
+/* Parallax galaxy */
+.stars{
+  position:absolute;
+  width:200%;
+  height:200%;
+  background:url('https://www.transparenttextures.com/patterns/stardust.png');
+  animation:moveStars 100s linear infinite;
+  opacity:0.3;
+}
+@keyframes moveStars{
+  from{transform:translate(0,0);}
+  to{transform:translate(-500px,-500px);}
+}
+
+/* Confetti */
+.confetti{
+  position:absolute;
+  top:-20px;
+  font-size:20px;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(360deg); opacity:0;}
+}
+
+/* Card */
+.card{
+  position:relative;
+  background:rgba(0,0,0,0.6);
+  padding:40px;
+  border-radius:30px;
+  text-align:center;
+  backdrop-filter:blur(15px);
+  box-shadow:0 0 80px rgba(255,0,128,0.7);
+  animation:cinematic 2s ease forwards;
+  opacity:0;
+  transform:translateY(30px);
+}
+@keyframes cinematic{
+  to{opacity:1; transform:translateY(0);}
+}
+
+.title{
+  font-size:2rem;
+  animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+  from{text-shadow:0 0 10px #fff,0 0 20px var(--pink);}
+  to{text-shadow:0 0 30px #fff,0 0 60px var(--pink);}
+}
+
+.typing{
+  margin-top:10px;
+  border-right:2px solid white;
+  white-space:nowrap;
+  overflow:hidden;
+  width:0;
+  animation:typing 4s steps(30,end) forwards, blink 0.7s infinite;
+}
+@keyframes typing{
+  to{width:100%;}
+}
+@keyframes blink{50%{border-color:transparent;}}
+
+.music-btn{
+  margin-top:25px;
+  padding:12px 25px;
+  border:none;
+  border-radius:30px;
+  background:var(--pink);
+  color:white;
+  cursor:pointer;
+  box-shadow:0 0 30px var(--pink);
+  transition:0.3s;
+}
+.music-btn:hover{transform:scale(1.1);}
+
+/* Visualizer */
+.visualizer{
+  display:flex;
+  justify-content:center;
+  margin-top:15px;
+}
+.bar{
+  width:5px;
+  height:20px;
+  background:white;
+  margin:0 2px;
+  animation:equalize 1s infinite ease-in-out;
+}
+@keyframes equalize{
+  0%,100%{height:20px;}
+  50%{height:40px;}
+}
+
+/* Heart explosion */
+.heart{
+  position:absolute;
+  animation:explode 1s ease-out forwards;
+}
+@keyframes explode{
+  to{transform:translate(var(--x),var(--y)) scale(0); opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<div class="card">
+  <div class="title">Happy Valentine 💘</div>
+  <div class="typing">You are my favorite notification 💌</div>
+
+  <div class="visualizer">
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div>
+  </div>
+
+  <button class="music-btn" onclick="toggleMusic()">Play Music 🎵</button>
+</div>
+
+<audio id="bg-music" loop>
+  <source src="in-my-mind.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music=document.getElementById("bg-music");
+const btn=document.querySelector(".music-btn");
+let isPlaying=false;
+
+/* Auto start after first click */
+window.addEventListener("click", startOnce,{once:true});
+function startOnce(){
+ fadeIn(music);
+ btn.innerHTML="Pause Music ⏸";
+ isPlaying=true;
+}
+
+/* Fade in */
+function fadeIn(audio,duration=4000){
+ audio.volume=0;
+ audio.play();
+ let step=0.05;
+ let interval=duration/(1/step);
+ let fade=setInterval(()=>{
+  if(audio.volume<0.8){
+    audio.volume=Math.min(audio.volume+step,0.8);
+  } else{clearInterval(fade);}
+ },interval);
+}
+
+function toggleMusic(){
+ if(!isPlaying){
+  fadeIn(music);
+  btn.innerHTML="Pause Music ⏸";
+  isPlaying=true;
+ } else{
+  music.pause();
+  btn.innerHTML="Play Music 🎵";
+  isPlaying=false;
+ }
+}
+
+/* Confetti rain */
+setInterval(()=>{
+ let c=document.createElement("div");
+ c.className="confetti";
+ c.innerHTML="💖";
+ c.style.left=Math.random()*100+"vw";
+ c.style.animationDuration=(3+Math.random()*2)+"s";
+ document.body.appendChild(c);
+ setTimeout(()=>c.remove(),5000);
+},500);
+
+/* Heart explosion click */
+document.addEventListener("click",(e)=>{
+ for(let i=0;i<10;i++){
+  let h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="💘";
+  h.style.left=e.clientX+"px";
+  h.style.top=e.clientY+"px";
+  h.style.setProperty('--x',(Math.random()*200-100)+"px");
+  h.style.setProperty('--y',(Math.random()*200-100)+"px");
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),1000);
+ }
+});
+</script>
+
+</body>
+</html>
